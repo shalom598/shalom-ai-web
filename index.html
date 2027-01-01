@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SHALOM AI — תמלול בעברית, הפרדת דוברים והסכמות</title>
+  <meta name="description" content="הקלטה וייבוא שיחות בנייד, תמלול מדויק בעברית, הפרדת דוברים, סיכום חכם, חילוץ הסכמות ומשימות וצ'אט על השיחה." />
+  <meta name="theme-color" content="#1D4ED8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SHALOM AI" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Header -->
+    <header class="top-bar" id="topBar">
+      <div class="top-bar-start">
+        <button class="icon-btn hidden" id="backBtn" type="button" aria-label="חזרה לשיחות">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <div class="brand-mark" id="brandMark">
+          <span class="brand-logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="url(#g)"/><defs><linearGradient id="g" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#1D4ED8"/><stop offset="1" stop-color="#0D9488"/></linearGradient></defs><path d="M8 14v4M12 11v10M16 7v18M20 11v10M24 14v4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </span>
+          <div>
+            <h1 class="brand-title" id="headerTitle">SHALOM AI</h1>
+            <p class="brand-subtitle" id="headerSubtitle">תמלול בעברית, דוברים והסכמות</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-bar-actions">
+        <span class="connection-pill" id="connectionPill" title="מצב חיבור לשרת">
+          <span class="status-dot" id="connectionDot"></span>
+          <span id="connectionText">בודק שרת...</span>
+        </span>
+        <button class="icon-btn" id="installPwaBtn" type="button" title="התקנה למסך הבית" aria-label="התקנה למסך הבית">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="main-content" id="mainContent">
+      <!-- VIEW 1: HOME / CONVERSATIONS -->
+      <section class="view active" id="viewHome" aria-label="רשימת שיחות">
+        <div class="hero-strip">
+          <div class="hero-stats" id="homeStats">
+            <div class="stat-chip">
+              <strong id="statTotalCalls">0</strong>
+              <span>שיחות</span>
+            </div>
+            <div class="stat-chip">
+              <strong id="statTotalAgreements">0</strong>
+              <span>הסכמות</span>
+            </div>
+            <div class="stat-chip">
+              <strong id="statOpenTasks">0</strong>
+              <span>משימות פתוחות</span>
+            </div>
+          </div>
+
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="searchInput" type="search" placeholder="חיפוש בשיחות, דוברים או הסכמות..." autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="filter-strip" id="filterStrip" role="tablist" aria-label="סינון שיחות">
+            <button class="filter-pill active" data-filter="all" type="button">הכל</button>
+            <button class="filter-pill" data-filter="agreements" type="button">עם הסכמות</button>
+            <button class="filter-pill" data-filter="tasks" type="button">משימות פתוחות</button>
+          </div>
+        </div>
+
+        <div class="conversation-list" id="conversationList"></div>
+      </section>
+
+      <!-- VIEW 2: RECORD & IMPORT -->
+      <section class="view" id="viewRecord" aria-label="הקלטה וייבוא שיחה">
+        <div class="record-card">
+          <div class="record-header">
+            <h2>הקלטה חדשה או ייבוא שיחה</h2>
+            <p>הקלט ישירות מהמיקרופון בנייד או העלה קובץ אודיו קיים (m4a, mp3, wav, webm).</p>
+          </div>
+
+          <div class="recorder-stage">
+            <div class="timer-display" id="recordTimer">00:00</div>
+            <div class="record-status-label" id="recordStatusLabel">מוכן להקלטה</div>
+            <canvas id="waveformCanvas" width="340" height="84" aria-label="מד עוצמת שמע חי"></canvas>
+
+            <div class="recorder-controls">
+              <button class="btn-secondary hidden" id="pauseRecordBtn" type="button">השהה</button>
+              <button class="record-fab" id="mainRecordBtn" type="button" aria-label="התחל הקלטה">
+                <span class="record-fab-inner" id="recordFabInner"></span>
+              </button>
+              <button class="btn-ghost hidden" id="cancelRecordBtn" type="button">בטל</button>
+            </div>
+          </div>
+
+          <div class="divider-label"><span>או ייבוא קובץ הקלטה קיים</span></div>
+
+          <label class="upload-dropzone" for="audioFileInput" id="uploadDropzone">
+            <input id="audioFileInput" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.flac,.webm" hidden />
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <strong id="selectedFileLabel">בחר קובץ אודיו מהמכשיר</strong>
+            <span>Voice Memos, הקלטת שיחה או הודעה קולית (עד 100MB)</span>
+          </label>
+
+          <div class="field-group">
+            <label for="languageSelect">שפת השיחה</label>
+            <select id="languageSelect">
+              <option value="he-IL">עברית (ישראל)</option>
+              <option value="he-IL,en-US">עברית + אנגלית משולב</option>
+              <option value="en-US">אנגלית</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="contextNotesInput">הקשר לשיחה (אופציונלי)</label>
+            <textarea id="contextNotesInput" rows="2" placeholder="למשל: שיחת סגירת הצעת מחיר עם לקוח, שיחה עם קבלן..."></textarea>
+          </div>
+
+          <div class="record-submit-row">
+            <button class="btn-primary btn-full" id="processAudioBtn" type="button" disabled>
+              תמלל ונתח הסכמות
+            </button>
+            <button class="btn-outline btn-full" id="runDemoProcessBtn" type="button">
+              נסה עיבוד דוגמה מיידי (ללא מפתח API)
+            </button>
+          </div>
+
+          <div class="processing-box hidden" id="processingBox" role="status" aria-live="polite">
+            <div class="spinner"></div>
+            <div>
+              <strong id="processingTitle">מעבד את ההקלטה...</strong>
+              <p id="processingStep">מבצע תמלול בעברית והפרדת דוברים</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: CONVERSATION DETAIL -->
+      <section class="view" id="viewDetail" aria-label="פרטי שיחה">
+        <div class="detail-header-card" id="detailHeaderCard"></div>
+
+        <div class="audio-player-bar hidden" id="audioPlayerBar">
+          <audio id="detailAudioEl" controls preload="metadata"></audio>
+        </div>
+
+        <div class="detail-tabs" id="detailTabs" role="tablist">
+          <button class="detail-tab active" data-tab="summary" type="button">סיכום</button>
+          <button class="detail-tab" data-tab="agreements" type="button">הסכמות</button>
+          <button class="detail-tab" data-tab="tasks" type="button">משימות</button>
+          <button class="detail-tab" data-tab="transcript" type="button">תמלול</button>
+          <button class="detail-tab" data-tab="actions" type="button">פעולות וצ'אט</button>
+        </div>
+
+        <div class="detail-tab-content" id="detailTabContent"></div>
+      </section>
+
+      <!-- VIEW 4: SETTINGS -->
+      <section class="view" id="viewSettings" aria-label="הגדרות">
+        <div class="settings-card">
+          <h2>הגדרות חיבור לשרת</h2>
+          <p class="muted-text">השאר ריק כדי להתחבר אוטומטית לשרת שמארח את האפליקציה, או הזן כתובת שרת מלאה.</p>
+
+          <div class="field-group">
+            <label for="backendUrlInput">כתובת שרת Backend</label>
+            <input id="backendUrlInput" type="url" dir="ltr" placeholder="https://your-service.run.app (או ריק לשרת הנוכחי)" />
+          </div>
+
+          <div class="settings-btn-row">
+            <button class="btn-primary" id="saveSettingsBtn" type="button">שמור ובדוק חיבור</button>
+            <button class="btn-outline" id="resetDemoBtn" type="button">שחזר שיחות לדוגמה</button>
+          </div>
+
+          <div class="health-box hidden" id="healthResultBox"></div>
+        </div>
+
+        <div class="settings-card">
+          <h2>התקנה על מסך הבית בנייד (PWA)</h2>
+          <div class="install-guide-grid">
+            <div class="guide-item">
+              <strong>iPhone (Safari)</strong>
+              <p>לחץ על כפתור השיתוף (הריבוע עם החץ למעלה) בתחתית המסך ובחר <b>הוסף למסך הבית</b> (Add to Home Screen).</p>
+            </div>
+            <div class="guide-item">
+              <strong>Android (Chrome)</strong>
+              <p>לחץ על תפריט שלוש הנקודות למעלה ובחר <b>התקן אפליקציה</b> או <b>הוסף למסך הבית</b>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="ניווט ראשי">
+      <button class="nav-item active" data-view="home" type="button">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>שיחות</span>
+      </button>
+      <button class="nav-item nav-item-record" data-view="record" type="button">
+        <span class="nav-record-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </span>
+        <span>הקלטה</span>
+      </button>
+      <button class="nav-item" data-view="settings" type="button">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>הגדרות</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal: Speaker Rename -->
+  <div class="modal-backdrop hidden" id="speakerModal" role="dialog" aria-modal="true" aria-labelledby="speakerModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="speakerModalTitle">עריכת שם דובר</h3>
+        <button class="icon-btn" id="closeSpeakerModal" type="button" aria-label="סגור">✕</button>
+      </div>
+      <div class="field-group">
+        <label for="speakerNameInput">שם הדובר</label>
+        <input id="speakerNameInput" type="text" placeholder="למשל: שלום" />
+      </div>
+      <div class="field-group">
+        <label for="speakerRoleInput">תפקיד (אופציונלי)</label>
+        <input id="speakerRoleInput" type="text" placeholder="למשל: יזם, לקוח, עורך דין" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary btn-full" id="saveSpeakerBtn" type="button">שמור ועדכן בכל השיחה</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Generated Action Sheet -->
+  <div class="modal-backdrop hidden" id="actionModal" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
+    <div class="modal-sheet modal-sheet-tall">
+      <div class="modal-header">
+        <h3 id="actionModalTitle">תוצר מוכן</h3>
+        <button class="icon-btn" id="closeActionModal" type="button" aria-label="סגור">✕</button>
+      </div>
+      <textarea class="action-output-text" id="actionOutputText" rows="11"></textarea>
+      <div class="modal-actions-row">
+        <button class="btn-primary" id="copyActionBtn" type="button">העתק טקסט</button>
+        <button class="btn-teal" id="whatsappActionBtn" type="button">שלח בוואטסאפ</button>
+        <button class="btn-outline" id="shareActionBtn" type="button">שתף</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
